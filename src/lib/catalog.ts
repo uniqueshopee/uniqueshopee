@@ -1359,19 +1359,22 @@ const loadCatalogSnapshotData = unstable_cache(
       variantIds.push(variant.id as string);
     }
 
-    const inventoriesResult =
-      variantIds.length > 0
-        ? await client
-            .from("inventory")
-            .select(
-              "id, product_variant_id, current_quantity, reserved_quantity, low_stock_threshold, stock_status, warehouse_location, deleted_at",
-            )
-            .in("product_variant_id", variantIds)
-            .is("deleted_at", null)
-            .order("created_at", { ascending: true })
-        : { data: [] as InventoryRow[] };
+    const inventoryRows: InventoryRow[] = [];
+    const inventoryBatchSize = 100;
+    for (let start = 0; start < variantIds.length; start += inventoryBatchSize) {
+      const variantIdBatch = variantIds.slice(start, start + inventoryBatchSize);
+      const inventoriesResult = await client
+        .from("inventory")
+        .select(
+          "id, product_variant_id, current_quantity, reserved_quantity, low_stock_threshold, stock_status, warehouse_location, deleted_at",
+        )
+        .in("product_variant_id", variantIdBatch)
+        .is("deleted_at", null)
+        .order("created_at", { ascending: true });
 
-    assertCatalogQuerySucceeded(inventoriesResult, "inventory");
+      assertCatalogQuerySucceeded(inventoriesResult, "inventory");
+      inventoryRows.push(...((inventoriesResult.data ?? []) as InventoryRow[]));
+    }
 
     return {
       departments: (departmentsResult.data ?? []) as DepartmentRow[],
@@ -1382,7 +1385,7 @@ const loadCatalogSnapshotData = unstable_cache(
       productVariants: (variantsResult.data ?? []) as unknown as ProductVariantRow[],
       shades: (shadesResult.data ?? []) as unknown as ShadeRow[],
       productShades: (productShadesResult.data ?? []) as unknown as ProductShadeRow[],
-      inventories: (inventoriesResult.data ?? []) as InventoryRow[],
+      inventories: inventoryRows,
     };
   },
   ["uniqueshopee-live-catalog"],

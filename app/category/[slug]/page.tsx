@@ -9,10 +9,7 @@ type CategoryPageProps = {
   }>;
 };
 
-export async function generateStaticParams() {
-  const snapshot = await getCatalogSnapshot();
-  return snapshot.categories.map((category) => ({ slug: category.slug }));
-}
+export const dynamic = "force-dynamic";
 
 export async function generateMetadata({ params }: CategoryPageProps): Promise<Metadata> {
   const { slug } = await params;

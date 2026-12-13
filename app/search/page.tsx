@@ -3,6 +3,8 @@ import { SearchExperience } from "@/components/search/search-experience";
 import { getLiveSearchData } from "@/lib/catalog";
 import { createPageMetadata } from "@/lib/seo";
 
+export const dynamic = "force-dynamic";
+
 type SearchPageProps = {
   searchParams: Promise<{
     q?: string;

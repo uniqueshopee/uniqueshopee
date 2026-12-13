@@ -2,6 +2,8 @@ import type { MetadataRoute } from "next";
 import { getCatalogSnapshot } from "@/lib/catalog";
 import { absoluteUrl } from "@/lib/seo";
 
+export const dynamic = "force-dynamic";
+
 const SEO_NOISE_RE = /(test|demo|placeholder|sample|dummy|qa)/i;
 
 function hasText(value: string | null | undefined) {

@@ -3,6 +3,8 @@ import { HomeMarketplacePage } from "@/components/product/home-marketplace-page"
 import { getLiveHomeData } from "@/lib/catalog";
 import { createPageMetadata } from "@/lib/seo";
 
+export const dynamic = "force-dynamic";
+
 export const metadata: Metadata = createPageMetadata({
   title: "UniqueShopee",
   description: "Shop premium paint, hardware, electrical, and home improvement essentials from trusted brands.",

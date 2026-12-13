@@ -21,11 +21,7 @@ type ProductPageProps = {
   }>;
 };
 
-export async function generateStaticParams() {
-  return getCatalogSnapshot().then((snapshot) =>
-    snapshot.products.map((product) => ({ slug: product.slug })),
-  );
-}
+export const dynamic = "force-dynamic";
 
 export async function generateMetadata({ params }: ProductPageProps): Promise<Metadata> {
   const { slug } = await params;

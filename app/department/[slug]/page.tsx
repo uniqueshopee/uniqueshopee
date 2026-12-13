@@ -11,9 +11,7 @@ type DepartmentPageProps = {
   }>;
 };
 
-export async function generateStaticParams() {
-  return getCatalogSnapshot().then((snapshot) => snapshot.departments.map((department) => ({ slug: department.slug })));
-}
+export const dynamic = "force-dynamic";
 
 export async function generateMetadata({ params }: DepartmentPageProps): Promise<Metadata> {
   const { slug } = await params;
