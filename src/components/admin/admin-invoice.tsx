@@ -19,6 +19,16 @@ function paymentStatusLabel(status: OrderRecord["paymentStatus"]) {
   return status.replaceAll("_", " ");
 }
 
+const SELLER_DETAILS = {
+  name: "UniqueShopee",
+  gstin: "10HGSPS1506N1ZZ",
+  address: [
+    "1st Floor, Building No. 1",
+    "Amardeep Nagar, Ghanshyam Lane, Bhupatipur, Dhelwan",
+    "Patna, Bihar - 800030",
+  ],
+};
+
 export function AdminInvoice({ order }: { order: OrderRecord }) {
   const address = order.billingAddress;
 
@@ -45,7 +55,9 @@ export function AdminInvoice({ order }: { order: OrderRecord }) {
       <article className="invoice-sheet mx-auto max-w-4xl rounded-xl border border-slate-200 bg-white p-6 shadow-xl sm:p-10">
         <header className="flex items-start justify-between gap-6 border-b border-slate-200 pb-6">
           <div>
-            <p className="text-2xl font-black tracking-tight text-slate-950">UNIQUE SHOPEE</p>
+            <p className="text-2xl font-black tracking-tight text-slate-950">{SELLER_DETAILS.name.toUpperCase()}</p>
+            <p className="mt-2 max-w-md text-sm leading-5 text-slate-600">{SELLER_DETAILS.address.join(", ")}</p>
+            <p className="mt-1 text-sm font-semibold text-slate-700">GSTIN: {SELLER_DETAILS.gstin}</p>
             <p className="mt-1 text-sm font-semibold uppercase tracking-[0.2em] text-slate-500">Invoice</p>
           </div>
           <dl className="text-right text-sm">
@@ -104,6 +116,7 @@ export function AdminInvoice({ order }: { order: OrderRecord }) {
             <div className="flex justify-between gap-4"><dt className="text-slate-600">Subtotal (incl. GST)</dt><dd>{formatPrice(order.subtotal)}</dd></div>
             <div className="flex justify-between gap-4"><dt className="text-slate-600">Product Savings</dt><dd>{formatPrice(order.discount)}</dd></div>
             {order.couponApplied ? <div className="flex justify-between gap-4"><dt className="text-slate-600">Coupon Savings ({order.couponApplied})</dt><dd>{formatPrice(order.couponDiscount)}</dd></div> : null}
+            <div className="flex justify-between gap-4"><dt className="text-slate-600">GST</dt><dd>{formatPrice(order.gst)}</dd></div>
             <div className="flex justify-between gap-4"><dt className="text-slate-600">Shipping</dt><dd>{formatPrice(order.shipping)}</dd></div>
             <div className="mt-3 flex justify-between gap-4 border-t border-slate-200 pt-3 text-lg font-black"><dt>Grand Total</dt><dd>{formatPrice(order.grandTotal)}</dd></div>
           </dl>

@@ -446,7 +446,7 @@ function createVariantDraft(seed?: Partial<ProductVariantDraft>): ProductVariant
     primary: seed?.primary ?? false,
     finish: seed?.finish ?? "",
     packSize: seed?.packSize ?? "",
-    unit: seed?.unit ?? "L",
+    unit: seed?.unit ?? "",
     basePrice: seed?.basePrice ?? seed?.price ?? "",
   };
 }
@@ -524,7 +524,7 @@ function buildProductFormFromSummary(
         primary: variant.is_default,
         finish: variant.finish ?? "",
         packSize: variant.pack_size ?? "",
-        unit: variant.unit ?? "L",
+        unit: variant.unit ?? "",
         basePrice: String(variant.base_price ?? variant.selling_price_override ?? ""),
       };
     });
@@ -1323,6 +1323,7 @@ function ProductsAdminPage() {
                   price: current.sellingPrice,
                   basePrice: current.sellingPrice,
                   stock: current.stockQuantity,
+                  unit: "L",
                   primary: true,
                 }),
               ]
@@ -1689,8 +1690,8 @@ function ProductsAdminPage() {
         if (!finish) errors[`variant_${index}_finish`] = "Finish is required";
         if (!variant.packSize.trim() || packSize <= 0)
           errors[`variant_${index}_packSize`] = "Pack size must be greater than 0";
-        if (!["L", "ml", "kg", "g"].includes(unit))
-          errors[`variant_${index}_unit`] = "Choose L, ml, kg, or g";
+        if (!unit)
+          errors[`variant_${index}_unit`] = "Unit is required";
         if (basePrice < 0)
           errors[`variant_${index}_basePrice`] = "Base price must be zero or higher";
         if (variant.mrp.trim() && variantMrp < basePrice)
@@ -1769,6 +1770,7 @@ function ProductsAdminPage() {
   };
 
   const buildVariantPayloads = (productId: string, productSku: string) => {
+    const isPaintProduct = selectedDepartmentSlug === "paint";
     const variants =
       form.variants.length > 0
         ? form.variants
@@ -1777,10 +1779,10 @@ function ProductsAdminPage() {
               sku: productSku,
               price: form.sellingPrice,
               stock: form.stockQuantity,
+              unit: isPaintProduct ? "L" : "",
               primary: true,
             }),
           ];
-    const isPaintProduct = selectedDepartmentSlug === "paint";
     const defaultIndex = variants.findIndex((variant) => variant.primary);
     const normalizedVariants = variants.map((variant, index) => {
       const sku = normalizedVariantSku(variant, index, productSku);
@@ -1805,8 +1807,8 @@ function ProductsAdminPage() {
           variant_options: variantOptions,
           mrp_override: variant.mrp.trim() ? parseNumber(variant.mrp) : null,
           selling_price_override: basePrice,
-          pack_size: isPaintProduct ? variant.packSize.trim() || null : null,
-          unit: isPaintProduct ? variant.unit.trim() || null : null,
+          pack_size: variant.packSize.trim() || null,
+          unit: variant.unit.trim() || null,
           finish: isPaintProduct ? variant.finish.trim() || null : null,
           base_price: isPaintProduct ? basePrice : null,
           shade_extra_price: 0,
@@ -1894,6 +1896,7 @@ function ProductsAdminPage() {
                 sku: validation.normalizedSku,
                 price: form.sellingPrice,
                 stock: form.stockQuantity,
+                unit: selectedDepartmentSlug === "paint" ? "L" : "",
                 primary: true,
               }),
             ];
@@ -3542,7 +3545,7 @@ function ProductsAdminPage() {
                               label="Unit"
                               error={formErrors[`variant_${index}_unit`]}
                             >
-                              <select
+                              <Input
                                 value={variant.unit}
                                 onChange={(event) =>
                                   setForm((current) => ({
@@ -3554,13 +3557,8 @@ function ProductsAdminPage() {
                                     ),
                                   }))
                                 }
-                                className="border-border bg-background text-text h-11 w-full rounded-[var(--radius-md)] border px-3.5 text-sm font-medium"
-                              >
-                                <option value="L">L</option>
-                                <option value="ml">ml</option>
-                                <option value="kg">kg</option>
-                                <option value="g">g</option>
-                              </select>
+                                placeholder="L, ml, kg, Piece, Box, Meter"
+                              />
                             </FormField>
                             <FormField
                               label="Base price"
@@ -3699,6 +3697,41 @@ function ProductsAdminPage() {
                               }
                               placeholder="Option value"
                             />
+                            <FormField label="Pack size">
+                              <Input
+                                type="number"
+                                min="0"
+                                step="0.01"
+                                value={variant.packSize}
+                                onChange={(event) =>
+                                  setForm((current) => ({
+                                    ...current,
+                                    variants: current.variants.map((item) =>
+                                      item.id === variant.id
+                                        ? { ...item, packSize: event.target.value }
+                                        : item,
+                                    ),
+                                  }))
+                                }
+                                placeholder="Optional, e.g. 5"
+                              />
+                            </FormField>
+                            <FormField label="Unit">
+                              <Input
+                                value={variant.unit}
+                                onChange={(event) =>
+                                  setForm((current) => ({
+                                    ...current,
+                                    variants: current.variants.map((item) =>
+                                      item.id === variant.id
+                                        ? { ...item, unit: event.target.value }
+                                        : item,
+                                    ),
+                                  }))
+                                }
+                                placeholder="Optional, e.g. Piece, Box, Meter"
+                              />
+                            </FormField>
                             <FormField
                               label="SKU"
                               error={formErrors[`variant_${index}_sku`]}
