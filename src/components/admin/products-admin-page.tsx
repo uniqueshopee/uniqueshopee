@@ -1147,16 +1147,31 @@ function ProductsAdminPage() {
           setProductVariants(loadedVariants);
           const variantIds = loadedVariants.map((variant) => variant.id);
           if (variantIds.length > 0) {
-            const inventoryResult = await client
-              .from("inventory")
-              .select(
-                "id, product_variant_id, current_quantity, reserved_quantity, low_stock_threshold, stock_status, warehouse_location, deleted_at",
-              )
-              .in("product_variant_id", variantIds)
-              .is("deleted_at", null)
-              .order("created_at", { ascending: true });
-            if (inventoryResult.error) setLoadError(inventoryResult.error.message);
-            else setInventories((inventoryResult.data ?? []) as InventoryRecord[]);
+            const inventoryRows: InventoryRecord[] = [];
+            const inventoryBatchSize = 100;
+            let inventoryError: string | null = null;
+
+            for (let start = 0; start < variantIds.length; start += inventoryBatchSize) {
+              const variantIdBatch = variantIds.slice(start, start + inventoryBatchSize);
+              const inventoryResult = await client
+                .from("inventory")
+                .select(
+                  "id, product_variant_id, current_quantity, reserved_quantity, low_stock_threshold, stock_status, warehouse_location, deleted_at",
+                )
+                .in("product_variant_id", variantIdBatch)
+                .is("deleted_at", null)
+                .order("created_at", { ascending: true });
+
+              if (inventoryResult.error) {
+                inventoryError = inventoryResult.error.message;
+                break;
+              }
+
+              inventoryRows.push(...((inventoryResult.data ?? []) as InventoryRecord[]));
+            }
+
+            if (inventoryError) setLoadError(inventoryError);
+            else setInventories(inventoryRows);
           } else {
             setInventories([]);
           }
