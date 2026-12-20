@@ -17,6 +17,9 @@ export const metadata: Metadata = {
     template: "%s | UniqueShopee",
   },
   description: "Premium online marketplace for paint, hardware, electrical, and home improvement essentials.",
+  verification: {
+    google: "UffULSUgEh9Him7uqhxwdPJuVs1-IcOV_8nSOxr6dfU",
+  },
   openGraph: {
     title: "UniqueShopee",
     description: "Premium online marketplace for paint, hardware, electrical, and home improvement essentials.",
